@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Eman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#241020; --bg2:#4a1a3c; --bg3:#9c3a64;
+    --gold:#f3d9ae; --rose:#ff9db9; --text:#fff5f8;
+    --serif:'Cormorant Garamond',Georgia,serif; --sans:'Poppins',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%}
+  body{
+    font-family:var(--sans);color:var(--text);
+    background:radial-gradient(ellipse at 15% 5%,var(--bg3) 0%,transparent 55%),
+               radial-gradient(ellipse at 90% 95%,var(--bg2) 0%,transparent 60%),var(--bg1);
+    background-attachment:fixed;
+  }
+  body.lock{overflow:hidden}
+  #hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .heart{position:absolute;bottom:-40px;opacity:0;animation:rise linear forwards}
+  @keyframes rise{
+    0%{transform:translateY(0) translateX(0) rotate(0);opacity:0}
+    10%{opacity:.75}
+    100%{transform:translateY(-110vh) translateX(var(--dx)) rotate(var(--rot));opacity:0}
+  }
+
+  .screen{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;
+    padding:48px 20px 60px;text-align:center;transition:opacity .8s ease,transform .8s ease}
+  .screen.hide{display:none}
+  .fadein{animation:fadein 1s ease both}
+  @keyframes fadein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ---------- intro ---------- */
+  #intro{justify-content:center}
+  .big-heart{font-size:86px;background:none;border:none;cursor:pointer;
+    animation:beat 1.5s ease-in-out infinite;filter:drop-shadow(0 0 26px rgba(255,100,150,.75))}
+  @keyframes beat{0%,100%{transform:scale(1)}20%{transform:scale(1.17)}40%{transform:scale(1)}60%{transform:scale(1.1)}}
+  .intro-title{font-family:var(--serif);font-size:clamp(40px,10vw,68px);color:var(--gold);margin:14px 0 6px;font-weight:500}
+  .intro-sub{font-weight:300;opacity:.85;font-size:16px;max-width:360px;line-height:1.7}
+  .hint{margin-top:30px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.15}}
+
+  /* ---------- home ---------- */
+  .wrap{width:min(720px,100%)}
+  .eyebrow{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--rose);margin-bottom:10px}
+  .h-title{font-family:var(--serif);font-size:clamp(34px,8vw,52px);color:var(--gold);font-weight:500;line-height:1.1}
+  .h-date{font-weight:300;opacity:.7;font-size:14px;margin:8px 0 28px}
+
+  .glass{background:rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.18);border-radius:26px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+
+  /* daily card */
+  .daily{padding:34px 26px;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    cursor:pointer;transition:transform .3s ease}
+  .daily:hover{transform:translateY(-3px)}
+  .daily .label{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--rose);margin-bottom:14px}
+  .daily .env{font-size:54px;margin-bottom:10px;animation:float 3s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-8px)}}
+  .daily .tap{font-weight:300;opacity:.75;font-size:14px}
+  .daily .text{font-family:var(--serif);font-style:italic;font-size:clamp(22px,5vw,29px);line-height:1.6}
+  .daily .sign{margin-top:16px;color:var(--gold);font-family:var(--serif);font-size:19px}
+
+  /* sections */
+  .section-title{font-family:var(--serif);font-size:30px;color:var(--gold);margin:46px 0 6px;font-weight:500}
+  .section-sub{font-weight:300;opacity:.7;font-size:14px;margin-bottom:22px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  @media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .tile{padding:24px 12px;cursor:pointer;color:var(--text);font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+    transition:transform .3s ease,background .3s ease}
+  .tile:hover{transform:translateY(-5px);background:rgba(255,255,255,.14)}
+  .tile:active{transform:scale(.97)}
+  .tile .ic{font-size:34px}
+  .tile .open{font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .tile .nm{font-family:var(--serif);font-size:20px;line-height:1.25}
+
+  .surprise{margin-top:34px}
+  .btn{font-family:inherit;font-size:15px;color:var(--text);cursor:pointer;padding:13px 28px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);transition:.25s}
+  .btn:hover{background:rgba(255,255,255,.22);transform:translateY(-2px)}
+  .btn.primary{background:linear-gradient(135deg,#ff6b9a,#c2386d);border-color:transparent;box-shadow:0 8px 24px rgba(255,80,130,.4)}
+  footer{margin-top:54px;font-family:var(--serif);font-style:italic;font-size:18px;opacity:.65}
+
+  /* ---------- modal ---------- */
+  #modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:rgba(20,6,16,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    opacity:0;visibility:hidden;transition:opacity .4s ease,visibility .4s}
+  #modal.show{opacity:1;visibility:visible}
+  .letter{width:min(520px,100%);padding:42px 28px 30px;text-align:center;transform:translateY(20px) scale(.97);transition:transform .45s ease}
+  #modal.show .letter{transform:none}
+  .letter .ic{font-size:40px;margin-bottom:10px}
+  .letter .ttl{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--rose);margin-bottom:18px}
+  .letter .body{font-family:var(--serif);font-style:italic;font-size:clamp(22px,5vw,28px);line-height:1.65;white-space:pre-line;transition:opacity .3s}
+  .letter .body.out{opacity:0}
+  .letter .sig{margin-top:18px;font-family:var(--serif);color:var(--gold);font-size:20px}
+  .row{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+
+  /* ---------- music button ---------- */
+  #music{position:fixed;top:14px;right:14px;z-index:30;width:46px;height:46px;padding:0;font-size:19px;
+    border-radius:50%;display:none;align-items:center;justify-content:center}
+  #music.on{display:flex}
+  #music.playing{box-shadow:0 0 0 0 rgba(255,150,185,.5);animation:ring 2.4s infinite}
+  @keyframes ring{70%{box-shadow:0 0 0 14px rgba(255,150,185,0)}100%{box-shadow:0 0 0 0 rgba(255,150,185,0)}}
+</style>
+</head>
+<body>
+<div id="hearts"></div>
+<button class="btn" id="music" aria-label="Toggle music">♪</button>
+
+<!-- Intro -->
+<section class="screen" id="intro">
+  <button class="big-heart" id="open" aria-label="Open">💗</button>
+  <h1 class="intro-title" id="introTitle"></h1>
+  <p class="intro-sub" id="introSub"></p>
+  <div class="hint">Tap the heart</div>
+</section>
+
+<!-- Home -->
+<section class="screen hide" id="home">
+  <div class="wrap fadein">
+    <div class="eyebrow">A little something</div>
+    <h2 class="h-title" id="homeTitle"></h2>
+    <div class="h-date" id="today"></div>
+
+    <div class="glass daily" id="daily">
+      <div class="label">Today's message</div>
+      <div id="dailyInner">
+        <div class="env">💌</div>
+        <div class="tap">Tap to open today's message</div>
+      </div>
+    </div>
+
+    <h3 class="section-title">Open when…</h3>
+    <p class="section-sub">Pick whichever one fits the moment.</p>
+    <div class="grid" id="grid"></div>
+
+    <div class="surprise">
+      <button class="btn primary" id="surprise">✨ Surprise me</button>
+    </div>
+    <footer id="footer"></footer>
+  </div>
+</section>
+
+<!-- Modal -->
+<div id="modal" aria-hidden="true">
+  <div class="glass letter">
+    <div class="ic" id="mIc"></div>
+    <div class="ttl" id="mTtl"></div>
+    <div class="body" id="mBody"></div>
+    <div class="sig" id="mSig"></div>
+    <div class="row">
+      <button class="btn" id="mAgain">Another one</button>
+      <button class="btn primary" id="mClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= EDIT HERE ================= */
+const CONFIG = {
+  name: "Eman",
+  from: "Mohamed",   // signature shown under messages. Leave empty for no signature.
+  introSub: "I wrote a few words for you. Take your time.",
+
+  // One new message per day. After the last one, it loops back to the first.
+  daily: [
+    "Good morning, Eman. Some people make an ordinary day feel lighter just by existing. You are one of them.",
+    "I admire the way you carry yourself: calm, kind, and quietly strong.",
+    "If today feels heavy, remember that you don't have to be perfect to be wonderful.",
+    "Your smile is the kind that stays in someone's mind long after the day ends.",
+    "I'm grateful that life let our paths cross. Getting to know you has been a gift.",
+    "May today treat you as gently as you treat the people around you.",
+    "There is a rare kind of beauty in sincerity. You have it.",
+    "I don't need big moments. Just knowing you're doing well makes my day better.",
+    "Take a deep breath. You are doing better than you think.",
+    "Every conversation with you teaches me something, about life and about the person I want to become.",
+    "Your kindness is not small. It changes the mood of every room you walk into.",
+    "Whatever you're working toward, I believe in you. Quietly and completely.",
+    "I hope someone reminded you today how special you are. If not, consider this the reminder.",
+    "Some things feel like home even when they're new. Talking with you is one of them.",
+    "Respect, honesty and patience are how I want to get to know you. You deserve nothing less.",
+    "May your heart be light today, and your day full of small, good surprises.",
+    "You have a way of making simple things feel meaningful.",
+    "Rest if you need to. The world can wait a moment. You deserve gentleness too.",
+    "More than anything, I admire your values. They are what make you, you.",
+    "Today I'm hoping for good news for you, big or small.",
+    "I don't take for granted the chance to know someone like you.",
+    "Your laughter is one of my favorite sounds. I hope you laugh a lot today.",
+    "Be proud of how far you've come. I certainly am, even from where I stand.",
+    "Good things take time and care. I'm in no rush, only sincere.",
+    "You make me want to be a better man: more patient, more thoughtful, more grateful.",
+    "Wherever you are right now, I hope there's a bit of sunlight and a bit of peace.",
+    "Your presence in this world matters, more than you may know.",
+    "I hope whatever you wish for quietly finds its way to you.",
+    "Thank you for being exactly who you are.",
+    "Whatever the future holds, I hope it's gentle with you, and that I'm lucky enough to be part of it."
+  ],
+
+  // Tap-to-open envelopes. Each has several messages, one is shown at random.
+  envelopes: [
+    { icon:"😊", name:"you're smiling", msgs:[
+      "Keep that smile. It looks lovely on you, and it makes the world around you softer.",
+      "I hope whatever put that smile on your face stays with you all day.",
+      "Smiling suits you. Somewhere, someone is lucky to have seen it today." ]},
+    { icon:"🌧️", name:"you're tired", msgs:[
+      "You've been strong for a long time. Take a break today. You've earned it.",
+      "Close your eyes, breathe slowly, and let the day go. Tomorrow will be kinder.",
+      "Being tired doesn't mean you're failing. It means you've been giving a lot. Please be gentle with yourself." ]},
+    { icon:"🌱", name:"you doubt yourself", msgs:[
+      "You are more capable than your doubts allow. I see it clearly.",
+      "Not everything has to be figured out today. Take one small step, and that's enough.",
+      "The way you care about doing things right already says so much about who you are." ]},
+    { icon:"🌙", name:"you need peace", msgs:[
+      "Let the noise fade for a moment. You are safe, you are enough, and you are not alone.",
+      "May your night be quiet and your heart be calm.",
+      "Whatever is on your mind, it can wait until the morning. Rest now." ]},
+    { icon:"🤍", name:"you feel unseen", msgs:[
+      "I see you: your effort, your kindness, and everything you carry without complaint.",
+      "Even when it goes unnoticed, what you do matters. It matters to me.",
+      "You are not invisible. Someone out here appreciates you more than words can say." ]},
+    { icon:"🌹", name:"you wonder why I admire you", msgs:[
+      "Your sincerity, your calm, and the way you treat people with respect. That's where it starts.",
+      "You are real, and that is rarer than people think.",
+      "It isn't one thing. It's all the small things: your voice, your kindness, your values." ]}
+  ],
+  footer: "Written with sincerity, for Eman. — Mohamed"
+};
+/* ============================================= */
+
+const $ = id => document.getElementById(id);
+const sig = CONFIG.from ? "— " + CONFIG.from : "";
+
+$('introTitle').textContent = "For " + CONFIG.name;
+$('introSub').textContent = CONFIG.introSub;
+$('footer').textContent = CONFIG.footer;
+$('homeTitle').textContent = "Hello, " + CONFIG.name;
+$('today').textContent = new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+/* ---------- daily message (changes every calendar day) ---------- */
+function dayNumber(){
+  const d = new Date();
+  return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+}
+let dailyOpen = false;
+$('daily').onclick = () => {
+  if(dailyOpen) return;
+  dailyOpen = true;
+  const msg = CONFIG.daily[dayNumber() % CONFIG.daily.length];
+  $('dailyInner').innerHTML = '<div class="text fadein"></div><div class="sign fadein"></div>';
+  $('dailyInner').querySelector('.text').textContent = msg;
+  $('dailyInner').querySelector('.sign').textContent = sig;
+  $('daily').style.cursor = 'default';
+  burst(10);
+};
+
+/* ---------- envelopes ---------- */
+const grid = $('grid');
+CONFIG.envelopes.forEach((e,idx)=>{
+  const b = document.createElement('button');
+  b.className = 'glass tile';
+  b.innerHTML = '<span class="ic"></span><span class="open">Open when</span><span class="nm"></span>';
+  b.querySelector('.ic').textContent = e.icon;
+  b.querySelector('.nm').textContent = e.name;
+  b.onclick = () => openLetter(idx);
+  grid.appendChild(b);
+});
+
+/* ---------- modal ---------- */
+let current = null, last = {};
+function pick(arr, key){
+  if(arr.length === 1) return arr[0];
+  let n; do { n = Math.floor(Math.random()*arr.length); } while(n === last[key]);
+  last[key] = n; return arr[n];
+}
+function fill(){
+  const body = $('mBody');
+  body.classList.add('out');
+  setTimeout(()=>{
+    if(current === 'surprise'){
+      const all = CONFIG.envelopes.flatMap(e=>e.msgs).concat(CONFIG.daily);
+      body.textContent = pick(all,'surprise');
+    } else {
+      body.textContent = pick(CONFIG.envelopes[current].msgs, current);
+    }
+    $('mSig').textContent = sig;
+    body.classList.remove('out');
+  },250);
+}
+function openLetter(idx){
+  current = idx;
+  if(idx === 'surprise'){ $('mIc').textContent='✨'; $('mTtl').textContent='A surprise for you'; }
+  else { $('mIc').textContent = CONFIG.envelopes[idx].icon; $('mTtl').textContent = 'Open when ' + CONFIG.envelopes[idx].name; }
+  $('mBody').textContent = ''; fill();
+  $('modal').classList.add('show'); document.body.classList.add('lock'); burst(8);
+}
+function closeLetter(){ $('modal').classList.remove('show'); document.body.classList.remove('lock'); }
+$('surprise').onclick = () => openLetter('surprise');
+$('mAgain').onclick = fill;
+$('mClose').onclick = closeLetter;
+$('modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeLetter(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeLetter(); });
+
+/* ---------- floating hearts ---------- */
+const symbols = ['💗','💖','💕','🌸','✨','🤍'];
+function heart(){
+  const h = document.createElement('div'); h.className = 'heart';
+  h.textContent = symbols[Math.random()*symbols.length|0];
+  h.style.left = Math.random()*100 + 'vw';
+  h.style.fontSize = (14+Math.random()*24) + 'px';
+  h.style.setProperty('--dx',(Math.random()*120-60)+'px');
+  h.style.setProperty('--rot',(Math.random()*80-40)+'deg');
+  h.style.animationDuration = (8+Math.random()*7) + 's';
+  $('hearts').appendChild(h);
+  setTimeout(()=>h.remove(),16000);
+}
+setInterval(heart,700);
+function burst(n=20){ for(let k=0;k<n;k++) setTimeout(heart,k*70); }
+
+/* ---------- calm generative music (Web Audio, no files needed) ---------- */
+const Music = (() => {
+  let ctx, master, wet, timers = [], playing = false;
+  const midi = n => 440 * Math.pow(2,(n-69)/12);
+  // Soft, slow progression: Fmaj7 - Am7 - Dm7 - Cmaj7
+  const chords = [[53,57,60,64],[57,60,64,67],[50,57,60,65],[48,55,59,64]];
+  const bells = [72,74,76,79,81,84]; // C major pentatonic
+
+  function reverb(){
+    const len = ctx.sampleRate*3.5, buf = ctx.createBuffer(2,len,ctx.sampleRate);
+    for(let c=0;c<2;c++){ const d = buf.getChannelData(c);
+      for(let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len,2.6); }
+    const conv = ctx.createConvolver(); conv.buffer = buf; return conv;
+  }
+  function pad(freq,t,dur){
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = freq; o2.frequency.value = freq*1.002;
+    f.type = 'lowpass'; f.frequency.value = 900;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(.07,t+2.2);
+    g.gain.linearRampToValueAtTime(0,t+dur+1.5);
+    o.connect(g); o2.connect(g); g.connect(f); f.connect(master); f.connect(wet);
+    o.start(t); o2.start(t); o.stop(t+dur+2); o2.stop(t+dur+2);
+  }
+  function bell(freq,t){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(.09,t+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,t+3.2);
+    o.connect(g); g.connect(master); g.connect(wet);
+    o.start(t); o.stop(t+3.4);
+  }
+  let ci = 0;
+  function schedule(){
+    if(!playing) return;
+    const t = ctx.currentTime + .05, dur = 8;
+    chords[ci % chords.length].forEach(n => pad(midi(n),t,dur));
+    for(let k=0;k<3;k++){
+      const bt = t + 1 + k*2.4 + Math.random()*1.2;
+      bell(midi(bells[Math.random()*bells.length|0]), bt);
+    }
+    ci++;
+    timers.push(setTimeout(schedule,dur*1000-300));
+  }
+  return {
+    get playing(){ return playing; },
+    start(){
+      if(!ctx){
+        ctx = new (window.AudioContext||window.webkitAudioContext)();
+        master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+        wet = reverb(); const wg = ctx.createGain(); wg.gain.value = .9; wet.connect(wg); wg.connect(master);
+      }
+      ctx.resume(); playing = true;
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.linearRampToValueAtTime(.8,ctx.currentTime+3);
+      schedule();
+    },
+    stop(){
+      if(!ctx) return; playing = false;
+      timers.forEach(clearTimeout); timers = [];
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.linearRampToValueAtTime(0,ctx.currentTime+1.2);
+      setTimeout(()=>{ if(!playing) ctx.suspend(); },1400);
+    }
+  };
+})();
+
+function syncMusicBtn(){
+  $('music').textContent = Music.playing ? '♪' : '✕';
+  $('music').classList.toggle('playing',Music.playing);
+}
+$('music').onclick = () => { Music.playing ? Music.stop() : Music.start(); syncMusicBtn(); };
+
+/* ---------- start ---------- */
+$('open').onclick = () => {
+  $('intro').classList.add('hide'); $('home').classList.remove('hide');
+  $('music').classList.add('on');
+  Music.start(); syncMusicBtn(); burst(24);
+};
+</script>
+</body>
+</html>
